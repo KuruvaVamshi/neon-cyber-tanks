@@ -227,61 +227,108 @@ class Game {
         const joyKnob = document.getElementById('joystick-knob');
         if (!joyZone || !joyKnob) return;
 
-        let activeTouchId = null;
+        let moveTouchId = null;
+        let aimTouchId = null;
         let joyCenter = { x: 0, y: 0 };
 
-        const handleStart = (e) => {
-            e.preventDefault();
-            const touch = e.changedTouches[0];
-            activeTouchId = touch.identifier;
-            const rect = joyZone.getBoundingClientRect();
-            joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-            handleMove(e);
+        const updateMoveJoystick = (touch) => {
+            const dx = touch.clientX - joyCenter.x;
+            const dy = touch.clientY - joyCenter.y;
+            const dist = Math.hypot(dx, dy);
+            const maxDist = window.innerWidth <= 768 ? 38 : 45;
+            const clampDist = Math.min(dist, maxDist);
+            const angle = Math.atan2(dy, dx);
+            
+            joyKnob.style.transform = `translate(calc(-50% + ${Math.cos(angle) * clampDist}px), calc(-50% + ${Math.sin(angle) * clampDist}px))`;
+
+            this.touchMove.x = (Math.cos(angle) * (clampDist / maxDist));
+            this.touchMove.y = (Math.sin(angle) * (clampDist / maxDist));
         };
 
-        const handleMove = (e) => {
-            if (activeTouchId === null) return;
-            for (let i = 0; i < e.touches.length; i++) {
-                if (e.touches[i].identifier === activeTouchId) {
-                    const touch = e.touches[i];
-                    const dx = touch.clientX - joyCenter.x;
-                    const dy = touch.clientY - joyCenter.y;
-                    const dist = Math.hypot(dx, dy);
-                    const maxDist = 45;
-                    const clampDist = Math.min(dist, maxDist);
-                    const angle = Math.atan2(dy, dx);
-                    
-                    joyKnob.style.transform = `translate(calc(-50% + ${Math.cos(angle) * clampDist}px), calc(-50% + ${Math.sin(angle) * clampDist}px))`;
+        const updateTurretAim = (touch) => {
+            const rect = this.canvas.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            this.mousePos.x = (touch.clientX - rect.left) * (this.width / rect.width);
+            this.mousePos.y = (touch.clientY - rect.top) * (this.height / rect.height);
+        };
 
-                    this.touchMove.x = (Math.cos(angle) * (clampDist / maxDist));
-                    this.touchMove.y = (Math.sin(angle) * (clampDist / maxDist));
-                    break;
+        const handleTouchStart = (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const touch = e.changedTouches[i];
+                const target = touch.target;
+
+                // Ignore taps on UI buttons
+                if (target.closest('.fire-btn') || target.closest('.ult-btn') || target.closest('.taunt-btn') || target.closest('.cyber-card') || target.closest('.game-header') || target.closest('.fullscreen-btn') || target.closest('.rotate-hint')) {
+                    continue;
+                }
+
+                // Left Half -> Dynamic Movement Joystick
+                if (touch.clientX < window.innerWidth / 2 && moveTouchId === null) {
+                    moveTouchId = touch.identifier;
+                    const rect = joyZone.getBoundingClientRect();
+                    const inStaticZone = touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+
+                    if (!inStaticZone && window.innerWidth <= 768) {
+                        joyZone.style.position = 'fixed';
+                        joyZone.style.left = `${touch.clientX - 50}px`;
+                        joyZone.style.top = `${touch.clientY - 50}px`;
+                        joyZone.style.bottom = 'auto';
+                        joyCenter = { x: touch.clientX, y: touch.clientY };
+                    } else {
+                        joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+                    }
+                    updateMoveJoystick(touch);
+                }
+                // Right Half -> Touch Aiming
+                else if (touch.clientX >= window.innerWidth / 2 && aimTouchId === null) {
+                    aimTouchId = touch.identifier;
+                    updateTurretAim(touch);
                 }
             }
         };
 
-        const handleEnd = (e) => {
+        const handleTouchMove = (e) => {
+            for (let i = 0; i < e.touches.length; i++) {
+                const touch = e.touches[i];
+                if (touch.identifier === moveTouchId) {
+                    updateMoveJoystick(touch);
+                } else if (touch.identifier === aimTouchId) {
+                    updateTurretAim(touch);
+                }
+            }
+        };
+
+        const handleTouchEnd = (e) => {
             for (let i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === activeTouchId) {
-                    activeTouchId = null;
+                const touch = e.changedTouches[i];
+                if (touch.identifier === moveTouchId) {
+                    moveTouchId = null;
                     joyKnob.style.transform = 'translate(-50%, -50%)';
+                    joyZone.style.position = '';
+                    joyZone.style.left = '';
+                    joyZone.style.top = '';
+                    joyZone.style.bottom = '';
                     this.touchMove.x = 0;
                     this.touchMove.y = 0;
-                    break;
+                }
+                if (touch.identifier === aimTouchId) {
+                    aimTouchId = null;
                 }
             }
         };
 
-        joyZone.addEventListener('touchstart', handleStart, { passive: false });
-        window.addEventListener('touchmove', handleMove, { passive: false });
-        window.addEventListener('touchend', handleEnd, { passive: false });
+        window.addEventListener('touchstart', handleTouchStart, { passive: false });
+        window.addEventListener('touchmove', handleTouchMove, { passive: false });
+        window.addEventListener('touchend', handleTouchEnd, { passive: false });
+        window.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
         const fireBtn = document.getElementById('fire-btn');
         if (fireBtn) {
             fireBtn.addEventListener('touchstart', (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 this.localShootTrigger = true;
-            });
+            }, { passive: false });
             fireBtn.addEventListener('click', () => {
                 this.localShootTrigger = true;
             });
@@ -291,8 +338,9 @@ class Game {
         if (ultBtn) {
             ultBtn.addEventListener('touchstart', (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 this.localUltTrigger = true;
-            });
+            }, { passive: false });
             ultBtn.addEventListener('click', () => {
                 this.localUltTrigger = true;
             });
@@ -865,6 +913,20 @@ class Game {
             this.ctx.fillStyle = '#ffffff';
             this.ctx.fillRect(0, -4, 26, 8);
             this.ctx.restore();
+
+            // Laser Sight Aim Indicator for Local Player
+            if (tank.id === window.networkManager.playerIndex) {
+                this.ctx.save();
+                this.ctx.beginPath();
+                this.ctx.setLineDash([4, 6]);
+                this.ctx.moveTo(tank.x + Math.cos(tank.turretAngle) * 26, tank.y + Math.sin(tank.turretAngle) * 26);
+                this.ctx.lineTo(tank.x + Math.cos(tank.turretAngle) * 320, tank.y + Math.sin(tank.turretAngle) * 320);
+                this.ctx.strokeStyle = tank.color;
+                this.ctx.globalAlpha = 0.55;
+                this.ctx.lineWidth = 1.5;
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
 
             // Name Above Tank
             const net = window.networkManager;

@@ -1,0 +1,3257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Arena Clash — No Servers. No Signup. Just Fight.</title>
+<meta name="description" content="A room-code, turn-based fantasy battle game for phones. Create a room, share a 4-character code, your friend joins, pick classes, fight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   CSS DESIGN SYSTEM — Arena Clash
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #0B0D10;
+  --surface: #15181D;
+  --card: #1B1F26;
+  --border: #2A2F38;
+  --text: #ECE9E2;
+  --muted: #8B909C;
+  --ember: #C1272D;
+  --ember-glow: #FF4B4B;
+  --gold: #D4AF37;
+  --gold-glow: #FFD700;
+  --frost: #3E8EDE;
+  --warrior-primary: #8B8D92;
+  --warrior-accent: #C06830;
+  --mage-primary: #7B2FBE;
+  --mage-accent: #E8650A;
+  --archer-primary: #3A8F4A;
+  --archer-accent: #D4C462;
+  --rogue-primary: #2D2D2D;
+  --rogue-accent: #C1272D;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+*, *::before, *::after {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Screens ── */
+.screen {
+  display: none;
+  width: 100%; height: 100%;
+  position: fixed; top: 0; left: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { display: flex; }
+
+/* ── Buttons ── */
+.btn {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 48px;
+  min-width: 48px;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--ember), #E03040);
+  color: var(--text);
+  box-shadow: 0 4px 20px rgba(193, 39, 45, 0.35);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 28px rgba(193, 39, 45, 0.5);
+}
+.btn-secondary {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: var(--surface);
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), #E8C84A);
+  color: #1a1a1a;
+  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
+}
+.btn-large {
+  width: 100%;
+  font-size: 1.4rem;
+  padding: 18px;
+}
+
+.hidden { display: none !important; }
+
+/* ═════════════════════════════
+   SCREEN 1: NAME ENTRY
+   ═════════════════════════════ */
+#screen-entry {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(193,39,45,0.08) 0%, transparent 60%), var(--bg);
+}
+.entry-container {
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.game-title {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  line-height: 0.9;
+  letter-spacing: 8px;
+  color: var(--text);
+  text-shadow: 0 0 40px rgba(193,39,45,0.4), 0 0 80px rgba(193,39,45,0.15);
+  margin-bottom: 8px;
+}
+.game-title .accent { color: var(--ember-glow); }
+.tagline {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  margin-bottom: 40px;
+  letter-spacing: 0.5px;
+}
+.swords-divider {
+  color: var(--ember);
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+  opacity: 0.6;
+}
+.entry-form { display: flex; flex-direction: column; gap: 16px; }
+.entry-form input {
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  text-align: center;
+}
+.entry-form input:focus { border-color: var(--ember); }
+.entry-form input::placeholder { color: var(--muted); }
+.entry-buttons { display: flex; gap: 12px; }
+.entry-buttons .btn { flex: 1; }
+#join-section {
+  display: flex; gap: 12px;
+  animation: fadeSlideIn 0.3s ease;
+}
+#join-section.hidden { display: none; }
+#code-input {
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 8px;
+  flex: 1;
+}
+.entry-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-height: 24px;
+}
+.entry-status.error { color: var(--ember-glow); }
+
+/* ═════════════════════════════
+   SCREEN 2: LOBBY
+   ═════════════════════════════ */
+#screen-lobby {
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  padding-bottom: 100px;
+  background: radial-gradient(ellipse at 50% 10%, rgba(193,39,45,0.06) 0%, transparent 50%), var(--bg);
+}
+.lobby-container {
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.room-code-display {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  position: relative;
+}
+.room-code-display:active { border-color: var(--gold); }
+.room-code-display .label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 4px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.room-code-display .code {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  letter-spacing: 14px;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(212,175,55,0.3);
+}
+.room-code-display .copy-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.copy-toast {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  pointer-events: none;
+  animation: toastPop 1.2s ease forwards;
+}
+
+/* Mode Selector */
+.mode-selector {
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.mode-selector.locked { opacity: 0.5; pointer-events: none; }
+.mode-btn {
+  flex: 1;
+  padding: 10px 8px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 1.5px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.mode-btn.active {
+  background: var(--ember);
+  color: var(--text);
+  box-shadow: 0 2px 10px rgba(193,39,45,0.3);
+}
+.mode-btn:not(.active):hover { color: var(--text); }
+
+/* Room Settings Card */
+.room-settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.room-settings-card.locked { opacity: 0.7; pointer-events: none; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.setting-label {
+  font-size: 0.85rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.setting-options {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.opt-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.opt-btn.active {
+  background: var(--gold);
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+/* Sound Toggle & Connection Header */
+.top-controls {
+  position: fixed;
+  top: 10px; right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 95;
+}
+.mute-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mute-btn:active { transform: scale(0.9); }
+.mute-btn.muted { opacity: 0.5; color: var(--muted); }
+
+/* Turn Timer Bar */
+.turn-timer-container {
+  width: 100%;
+  height: 6px;
+  background: var(--card);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.turn-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--ember-glow));
+  transition: width 1s linear;
+}
+.turn-timer-fill.warning {
+  background: var(--ember-glow);
+  animation: hpCritPulse 0.5s ease-in-out infinite;
+}
+
+/* Session Score Banner */
+.session-score-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(212,175,55,0.08);
+  border: 1px solid rgba(212,175,55,0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+/* Ultimate Energy Bar & Button */
+.ult-bar-container {
+  position: relative;
+  height: 6px;
+  background: #111318;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+}
+.ult-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9C27B0, #E91E63, #FFD700);
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.ult-bar-fill.ready {
+  background: linear-gradient(90deg, #FFD700, #FF5722, #E91E63);
+  animation: hpCritPulse 0.6s ease-in-out infinite;
+}
+.btn-ultimate {
+  background: linear-gradient(135deg, #7B1FA2, #E91E63, #FF6F00);
+  color: #FFF;
+  font-weight: 800;
+  box-shadow: 0 0 15px rgba(233, 30, 99, 0.4);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,215,0,0.5);
+}
+.btn-ultimate.ult-ready {
+  animation: ultGlow 1.2s ease-in-out infinite;
+}
+@keyframes ultGlow {
+  0%, 100% { box-shadow: 0 0 15px 3px rgba(233, 30, 99, 0.5), 0 0 30px 6px rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 25px 8px rgba(233, 30, 99, 0.8), 0 0 45px 12px rgba(255, 215, 0, 0.6); }
+}
+
+/* Taunt Emoji Wheel */
+.taunt-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: rgba(21, 24, 29, 0.9);
+  border-top: 1px solid var(--border);
+}
+.taunt-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1.2rem;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.taunt-btn:active { transform: scale(1.3); }
+
+/* Floating Emoji Animation over cards */
+.floating-emoji {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.2rem;
+  pointer-events: none;
+  z-index: 50;
+  animation: floatEmojiUp 1.8s ease-out forwards;
+}
+@keyframes floatEmojiUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.5); }
+  20% { opacity: 1; transform: translate(-50%, -15px) scale(1.3); }
+  70% { opacity: 1; transform: translate(-50%, -35px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -55px) scale(0.8); }
+}
+
+/* Arena Modifier Badge */
+.arena-mod-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(193, 39, 45, 0.15);
+  border: 1px solid rgba(193, 39, 45, 0.35);
+  color: var(--ember-glow);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 1.5px;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+/* Confetti Canvas for Victory */
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 150;
+}
+
+/* Player List */
+.lobby-section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+.player-item .p-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.player-item .p-class {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.player-item .p-class.chosen { color: var(--gold); font-style: normal; }
+.player-item.is-host .p-name::after {
+  content: '👑';
+  margin-left: 6px;
+  font-size: 0.8rem;
+}
+.player-item.is-you {
+  border-color: var(--ember);
+  box-shadow: 0 0 10px rgba(193,39,45,0.15);
+}
+.player-item .team-badge {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.team-ember { background: rgba(193,39,45,0.2); color: var(--ember-glow); }
+.team-frost { background: rgba(62,142,222,0.2); color: var(--frost); }
+
+/* Class Picker */
+.class-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.class-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.class-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--class-color, var(--border));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.class-card:hover::before, .class-card.selected::before { opacity: 1; }
+.class-card.selected {
+  border-color: var(--class-color, var(--ember));
+  box-shadow: 0 0 20px rgba(var(--class-rgb, 193,39,45), 0.25);
+}
+.class-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 8px; right: 10px;
+  font-size: 1rem;
+  color: var(--class-color, var(--gold));
+}
+.class-card .cc-emoji { font-size: 2rem; margin-bottom: 4px; }
+.class-card .cc-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+.class-card .cc-order {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.class-card .cc-stats {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.class-card .cc-stats span { color: var(--text); font-weight: 600; }
+.class-card .cc-cry {
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--muted);
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+/* ═════════════════════════════
+   SCREEN 3: BATTLE
+   ═════════════════════════════ */
+#screen-battle {
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+.battle-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.round-counter {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+  color: var(--gold);
+}
+.mode-badge {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+  background: var(--card);
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* Player Grid */
+.player-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  flex-shrink: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.player-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+.player-card.is-turn {
+  animation: turnGlow 2s ease-in-out infinite;
+}
+.player-card.is-dead {
+  filter: grayscale(0.9);
+  opacity: 0.5;
+  transform: rotate(-3deg);
+}
+.player-card.is-clutch {
+  animation: clutchPulse 1.2s ease-in-out infinite;
+}
+.player-card.hit-flash {
+  animation: hitFlash 0.3s ease;
+}
+.player-card .pc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.player-card .pc-emoji { font-size: 1.3rem; }
+.player-card .pc-name {
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-card .pc-name.clutch-name { color: var(--ember-glow); font-weight: 800; }
+.player-card .pc-icons {
+  display: flex; gap: 4px; align-items: center;
+}
+.player-card .pc-shield {
+  font-size: 0.9rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.player-card .pc-shield.active { opacity: 1; }
+.player-card .pc-momentum {
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: all 0.2s;
+}
+.player-card .pc-momentum.s1 { opacity: 0.5; }
+.player-card .pc-momentum.s2 { opacity: 0.8; font-size: 0.85rem; }
+.player-card .pc-momentum.s3 { opacity: 1; font-size: 1rem; animation: fireGrow 0.5s ease; }
+
+/* HP Bar */
+.hp-bar-container {
+  position: relative;
+  height: 18px;
+  background: #111318;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.hp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ember), #E85050);
+  transition: width 0.6s ease;
+  position: relative;
+  border-radius: 3px;
+}
+.hp-bar-fill.hp-high { background: linear-gradient(90deg, #2E8B57, #4CAF50); }
+.hp-bar-fill.hp-mid { background: linear-gradient(90deg, #CC8B00, #E8A000); }
+.hp-bar-fill.hp-low { background: linear-gradient(90deg, var(--ember), #E85050); }
+.hp-bar-fill.hp-critical {
+  background: linear-gradient(90deg, #8B0000, var(--ember-glow));
+  animation: hpCritPulse 0.8s ease-in-out infinite;
+}
+.hp-bar-segments {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+}
+.hp-bar-segments span {
+  flex: 1;
+  border-right: 1px solid rgba(11,13,16,0.5);
+}
+.hp-bar-segments span:last-child { border: none; }
+.hp-bar-flash {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+.hp-bar-flash.flash { animation: barFlash 0.3s ease; }
+.hp-text {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+.pc-cooldown {
+  position: absolute;
+  top: 6px; right: 8px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.pc-cooldown.ready { color: var(--gold); }
+
+/* Battle Log */
+.battle-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 80px;
+  max-height: 180px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(11,13,16,0.5);
+}
+.log-entry {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+  animation: logFadeIn 0.3s ease;
+}
+.log-entry .log-name { font-weight: 700; color: var(--text); }
+.log-entry .log-name.clutch { color: var(--ember-glow); font-weight: 800; }
+.log-entry .log-dmg { color: var(--ember-glow); font-weight: 700; }
+.log-entry .log-special { color: var(--gold); font-weight: 700; }
+.log-entry .log-heal { color: #4CAF50; font-weight: 700; }
+.log-entry.log-firstblood {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.log-entry.log-kill { color: var(--ember-glow); font-weight: 600; }
+.log-entry.log-battlecry {
+  font-style: italic;
+  color: var(--muted);
+  opacity: 0.7;
+}
+.log-entry.log-comeback {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Action Panel */
+.action-panel {
+  flex-shrink: 0;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+.action-buttons .btn { flex: 1; font-size: 1rem; padding: 16px 10px; }
+.btn-attack { background: linear-gradient(135deg, #8B2020, var(--ember)); color: var(--text); }
+.btn-defend { background: linear-gradient(135deg, #1a3a5c, var(--frost)); color: var(--text); }
+.btn-special {
+  background: linear-gradient(135deg, #8B6914, var(--gold));
+  color: #1a1a1a;
+  font-weight: 700;
+  position: relative;
+}
+.btn-special .cd-badge {
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--bg);
+  color: var(--muted);
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  border: 1px solid var(--border);
+}
+.waiting-msg {
+  text-align: center;
+  padding: 18px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  animation: waitPulse 2s ease-in-out infinite;
+}
+.waiting-msg .waiting-name { color: var(--text); font-weight: 700; }
+
+.skip-turn-btn {
+  display: block;
+  margin: 8px auto 0;
+  font-size: 0.75rem;
+  padding: 6px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+/* ═════════════════════════════
+   SCREEN 4: WINNER
+   ═════════════════════════════ */
+#screen-winner {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(212,175,55,0.08) 0%, transparent 60%), var(--bg);
+  overflow-y: auto;
+}
+.winner-container {
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  animation: fadeSlideIn 0.5s ease;
+}
+.victory-banner {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  letter-spacing: 8px;
+  margin-bottom: 8px;
+  animation: victoryZoom 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.victory-banner.win {
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(212,175,55,0.4);
+}
+.victory-banner.lose {
+  color: var(--ember);
+  text-shadow: 0 0 40px rgba(193,39,45,0.3);
+}
+.winner-portrait {
+  font-size: 4rem;
+  margin: 16px 0 8px;
+  animation: winnerFloat 3s ease-in-out infinite;
+}
+.winner-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.winner-class {
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.match-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+.match-summary h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.summary-row:last-child { border: none; }
+.summary-row .label { color: var(--muted); }
+.summary-row .value { color: var(--text); font-weight: 600; }
+.titles-section {
+  margin-bottom: 20px;
+}
+.title-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));
+  border: 1px solid rgba(212,175,55,0.3);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin: 4px;
+}
+.winner-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ═════════════════════════════
+   OVERLAYS
+   ═════════════════════════════ */
+
+/* VS Overlay */
+.vs-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.vs-overlay .vs-name {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  letter-spacing: 4px;
+  color: var(--text);
+  position: absolute;
+  white-space: nowrap;
+}
+.vs-overlay .vs-left {
+  animation: vsSlideLeft 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+.vs-overlay .vs-right {
+  animation: vsSlideRight 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+.vs-overlay .vs-text {
+  font-family: var(--font-display);
+  font-size: 6rem;
+  letter-spacing: 8px;
+  color: var(--ember-glow);
+  text-shadow: 0 0 40px rgba(255,75,75,0.6), 0 0 80px rgba(255,75,75,0.3);
+  opacity: 0;
+  animation: vsFlash 0.4s 0.5s ease forwards;
+  z-index: 1;
+}
+.vs-overlay .vs-flash {
+  position: absolute;
+  width: 200%; height: 4px;
+  background: var(--ember-glow);
+  box-shadow: 0 0 30px var(--ember-glow), 0 0 60px var(--ember-glow);
+  opacity: 0;
+  animation: vsSlashLine 0.3s 0.45s ease forwards;
+  transform: rotate(-15deg);
+}
+
+/* Target Picker */
+.target-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(11,13,16,0.85);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+.target-picker-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+}
+.target-picker-content h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 3px;
+  text-align: center;
+  margin-bottom: 16px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.target-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+.target-btn:hover, .target-btn:active {
+  border-color: var(--ember);
+  background: rgba(193,39,45,0.1);
+}
+.target-btn .t-name { font-weight: 600; }
+.target-btn .t-hp { font-size: 0.8rem; color: var(--muted); }
+
+/* Crit callout */
+.crit-callout {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(212,175,55,0.6);
+  pointer-events: none;
+  z-index: 10;
+  animation: critPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  z-index: 200;
+  animation: toastPop 1.5s ease forwards;
+  pointer-events: none;
+}
+
+/* Connection status */
+.conn-status {
+  position: fixed;
+  top: 10px; right: 10px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  z-index: 90;
+  transition: background 0.3s;
+}
+.conn-status.connected { background: #4CAF50; box-shadow: 0 0 6px #4CAF50; }
+.conn-status.connecting { background: #FFC107; box-shadow: 0 0 6px #FFC107; animation: statusPulse 1s infinite; }
+.conn-status.disconnected { background: var(--ember-glow); box-shadow: 0 0 6px var(--ember-glow); }
+
+/* ═════════════════════════════
+   ANIMATIONS
+   ═════════════════════════════ */
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastPop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+}
+@keyframes turnGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--turn-rgb, 212,175,55), 0); border-color: var(--border); }
+  50% { box-shadow: 0 0 15px 3px rgba(var(--turn-rgb, 212,175,55), 0.3); border-color: var(--turn-color, var(--gold)); }
+}
+@keyframes clutchPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,75,75,0); }
+  50% { box-shadow: 0 0 20px 5px rgba(255,75,75,0.3); }
+}
+@keyframes hitFlash {
+  0% { background: white; }
+  100% { background: var(--card); }
+}
+@keyframes barFlash {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+@keyframes hpCritPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+@keyframes logFadeIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes waitPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+@keyframes fireGrow {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+@keyframes critPop {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+@keyframes victoryZoom {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes winnerFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes vsSlideLeft {
+  0% { transform: translateX(-120vw); }
+  100% { transform: translateX(-55%); }
+}
+@keyframes vsSlideRight {
+  0% { transform: translateX(120vw); }
+  100% { transform: translateX(55%); }
+}
+@keyframes vsFlash {
+  0% { opacity: 0; transform: scale(2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes vsSlashLine {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes screenShake {
+  0%, 100% { transform: translate(0); }
+  10% { transform: translate(-4px, 2px); }
+  20% { transform: translate(4px, -2px); }
+  30% { transform: translate(-3px, -1px); }
+  40% { transform: translate(3px, 1px); }
+  50% { transform: translate(-2px, 2px); }
+  60% { transform: translate(2px, -1px); }
+  70% { transform: translate(-1px, 1px); }
+  80% { transform: translate(1px, -1px); }
+  90% { transform: translate(-1px, 0); }
+}
+@keyframes heavyShake {
+  0%, 100% { transform: translate(0); }
+  10% { transform: translate(-8px, 4px); }
+  20% { transform: translate(8px, -4px); }
+  30% { transform: translate(-6px, -3px); }
+  40% { transform: translate(6px, 3px); }
+  50% { transform: translate(-4px, 4px); }
+  60% { transform: translate(4px, -2px); }
+  70% { transform: translate(-2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  90% { transform: translate(-2px, 0); }
+}
+.shake { animation: screenShake 0.15s ease; }
+.heavy-shake { animation: heavyShake 0.3s ease; }
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+
+/* ═════════════════════════════
+   RESPONSIVE
+   ═════════════════════════════ */
+@media (max-width: 380px) {
+  .game-title { font-size: 3.8rem; }
+  .class-picker { grid-template-columns: 1fr; }
+  .player-grid { grid-template-columns: 1fr; }
+  .action-buttons .btn { font-size: 0.85rem; padding: 14px 6px; }
+}
+@media (min-width: 600px) {
+  .player-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Top controls header -->
+<div class="top-controls">
+  <button class="mute-btn" id="btn-mute" title="Toggle Sound">🔊</button>
+  <div class="conn-status connecting" id="conn-status"></div>
+</div>
+
+<!-- ═══ SCREEN 1: NAME ENTRY ═══ -->
+<div id="screen-entry" class="screen active">
+  <div class="entry-container">
+    <h1 class="game-title">ARENA<br><span class="accent">CLASH</span></h1>
+    <p class="tagline">"No servers. No signup. Just you, your friend, and the arena."</p>
+    <div class="swords-divider">⚔ ─── ⚔</div>
+    <div class="entry-form">
+      <input type="text" id="name-input" placeholder="Enter your name" maxlength="12" autocomplete="off" spellcheck="false">
+      <div class="entry-buttons">
+        <button class="btn btn-primary" id="btn-create">Create Room</button>
+        <button class="btn btn-secondary" id="btn-join-toggle">Join Room</button>
+      </div>
+      <div id="join-section" class="hidden">
+        <input type="text" id="code-input" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary" id="btn-join">Enter</button>
+      </div>
+      <div class="entry-status" id="entry-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: LOBBY ═══ -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-container">
+    <div class="room-code-display" id="room-code-display">
+      <span class="label">ROOM CODE</span>
+      <span class="code" id="room-code-text">----</span>
+      <span class="copy-hint">Tap to copy</span>
+    </div>
+
+    <div class="mode-selector" id="mode-selector">
+      <button class="mode-btn active" data-mode="1v1">1v1 Duel</button>
+      <button class="mode-btn" data-mode="ffa">Free-for-All</button>
+      <button class="mode-btn" data-mode="team">Team Battle</button>
+    </div>
+
+    <!-- Room Settings Panel -->
+    <div class="room-settings-card" id="room-settings-card">
+      <div class="setting-row">
+        <span class="setting-label">⏱ Turn Time Limit</span>
+        <div class="setting-options" id="opt-timer">
+          <button class="opt-btn" data-val="15">15s</button>
+          <button class="opt-btn active" data-val="30">30s</button>
+          <button class="opt-btn" data-val="45">45s</button>
+          <button class="opt-btn" data-val="0">∞</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">⚔ HP Pace</span>
+        <div class="setting-options" id="opt-hp">
+          <button class="opt-btn" data-val="75">Fast (75%)</button>
+          <button class="opt-btn active" data-val="100">Standard</button>
+          <button class="opt-btn" data-val="140">Epic (140%)</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">🎭 Class Rule</span>
+        <div class="setting-options" id="opt-unique">
+          <button class="opt-btn active" data-val="false">Any</button>
+          <button class="opt-btn" data-val="true">Unique Only</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">🌋 Arena Hazard</span>
+        <div class="setting-options" id="opt-arena">
+          <button class="opt-btn active" data-val="none">None</button>
+          <button class="opt-btn" data-val="infernal">Inferno</button>
+          <button class="opt-btn" data-val="overcharged">Overcharged</button>
+          <button class="opt-btn" data-val="blood">Blood Altar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Scorecard -->
+    <div class="session-score-banner hidden" id="session-score-banner"></div>
+
+    <div class="lobby-section-title">COMBATANTS</div>
+    <div class="player-list" id="player-list"></div>
+
+    <div class="lobby-section-title">CHOOSE YOUR CLASS</div>
+    <div class="class-picker" id="class-picker"></div>
+
+    <button class="btn btn-primary btn-large" id="btn-start" disabled>Start Battle</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 3: BATTLE ═══ -->
+<div id="screen-battle" class="screen">
+  <div class="battle-header">
+    <span class="round-counter" id="round-counter">ROUND 1</span>
+    <span class="mode-badge" id="mode-badge">1v1 DUEL</span>
+    <span class="arena-mod-badge hidden" id="arena-mod-badge">🌋 INFERNO</span>
+  </div>
+  <div class="player-grid" id="player-grid"></div>
+  <div class="battle-log" id="battle-log"></div>
+  <div class="action-panel" id="action-panel"></div>
+  <!-- Taunt Emoji Wheel -->
+  <div class="taunt-bar" id="taunt-bar">
+    <button class="taunt-btn" data-emoji="🤬">🤬</button>
+    <button class="taunt-btn" data-emoji="🔥">🔥</button>
+    <button class="taunt-btn" data-emoji="🛡️">🛡️</button>
+    <button class="taunt-btn" data-emoji="💀">💀</button>
+    <button class="taunt-btn" data-emoji="👑">👑</button>
+    <button class="taunt-btn" data-emoji="😱">😱</button>
+  </div>
+</div>
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ═══ SCREEN 4: WINNER ═══ -->
+<div id="screen-winner" class="screen">
+  <div class="winner-container" id="winner-container"></div>
+</div>
+
+<!-- ═══ VS OVERLAY ═══ -->
+<div class="vs-overlay hidden" id="vs-overlay">
+  <div class="vs-name vs-left" id="vs-left"></div>
+  <div class="vs-flash"></div>
+  <div class="vs-text">VS</div>
+  <div class="vs-name vs-right" id="vs-right"></div>
+</div>
+
+<!-- ═══ TARGET PICKER ═══ -->
+<div class="target-overlay hidden" id="target-overlay">
+  <div class="target-picker-content">
+    <h3 id="target-title">Select Target</h3>
+    <div class="target-list" id="target-list"></div>
+    <button class="btn btn-secondary" id="btn-cancel-target" style="width:100%">Cancel</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ARENA CLASH — Full Game Engine
+   ═══════════════════════════════════════════════════════════ */
+
+// ═══════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════
+
+const UNAMBIGUOUS = 'ABCDEFGHJKLMNPQRSTUVWXYZ2345679';
+
+const CLASSES = {
+  warrior: {
+    name: 'Warrior', emoji: '⚔️', order: 'Order of Steel',
+    hp: 140, atkMin: 8, atkMax: 14, atkBonus: 3,
+    special: { name: 'Cleave', cd: 3, dmgMin: 14, dmgMax: 22, bonusDmg: 8, defendMod: 0.25 },
+    ultimate: { name: 'Berserker Charge', dmgMin: 30, dmgMax: 42, line: 'FEEL THE MIGHT OF STEEL!' },
+    color: '#C06830', rgb: '192,104,48',
+    cry: 'Steel remembers every wound.',
+    specialLine: 'The mountain doesn\'t apologize.',
+    defeatLine: '...worthy.'
+  },
+  mage: {
+    name: 'Mage', emoji: '🔮', order: 'Order of Flame',
+    hp: 95, atkMin: 8, atkMax: 14, atkBonus: 0,
+    special: { name: 'Fireball', cd: 3, dmgMin: 14, dmgMax: 22, bonusDmg: 14, defendMod: 0.25 },
+    ultimate: { name: 'Supernova', dmgMin: 26, dmgMax: 36, isAoe: true, line: 'ASHES TO ASHES!' },
+    color: '#7B2FBE', rgb: '123,47,190',
+    cry: 'Fire keeps no promises.',
+    specialLine: 'Burn quietly.',
+    defeatLine: '...the flame simply moved on.'
+  },
+  archer: {
+    name: 'Archer', emoji: '🏹', order: 'Order of Wind',
+    hp: 110, atkMin: 8, atkMax: 14, atkBonus: 1,
+    special: { name: 'Multishot', cd: 2, dmgMin: 0, dmgMax: 0, bonusDmg: 0, defendMod: 0.5, isMultishot: true },
+    ultimate: { name: 'Arrow Rain', dmgMin: 32, dmgMax: 44, line: 'HAVE FAITH IN THE WIND!' },
+    color: '#3A8F4A', rgb: '58,143,74',
+    cry: 'The wind never asks permission.',
+    specialLine: 'Two arrows, one lesson.',
+    defeatLine: '...carried off by the wind.'
+  },
+  rogue: {
+    name: 'Rogue', emoji: '🗡️', order: 'Order of Shadow',
+    hp: 105, atkMin: 8, atkMax: 14, atkBonus: 2,
+    special: { name: 'Backstab', cd: 2, dmgMin: 14, dmgMax: 22, bonusDmg: 6, defendMod: 0, ignoresDefend: true, critChance: 0.25, critMult: 1.5 },
+    ultimate: { name: 'Shadow Slice', dmgMin: 36, dmgMax: 50, ignoresDefend: true, line: 'FROM THE SHADOWS!' },
+    color: '#C1272D', rgb: '193,39,45',
+    cry: 'You won\'t see the second blade.',
+    specialLine: 'That one was personal.',
+    defeatLine: '...heh. Lucky.'
+  }
+};
+
+const ARENA_HAZARDS = {
+  none: { name: 'Standard Arena', emoji: '⚔️', desc: 'No active hazards.' },
+  infernal: { name: 'Infernal Crater', emoji: '🌋', desc: 'Round end burns all combatants for 6 damage.' },
+  overcharged: { name: 'Overcharged Ruins', emoji: '⚡', desc: 'Ultimates charge 50% faster.' },
+  blood: { name: 'Blood Altar', emoji: '🩸', desc: 'All damage dealt is increased by +25%.' }
+};
+
+const MODE_LABELS = { '1v1': '1v1 DUEL', ffa: 'FREE-FOR-ALL', team: 'TEAM BATTLE' };
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+
+const PEER_CONFIG = {
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' }
+    ]
+  }
+};
+
+const myId = crypto.randomUUID();
+let myName = '';
+let peer = null;
+let connections = {};  // Host: { peerId: conn }
+let hostConn = null;   // Client: connection to host
+let skipTimer = null;
+let turnTimerInterval = null;
+let prevPlayerHP = {};  // Track HP for visual effects
+let prevLogLength = 0;  // Track log for sound effects
+let isMuted = localStorage.getItem('arena_clash_muted') === 'true';
+let wasMyTurn = false;
+
+const state = {
+  phase: 'entry',
+  roomCode: '',
+  mode: '1v1',
+  settings: {
+    turnTimeLimit: 30, // 15, 30, 45, 0 (unlimited)
+    hpPace: 100,       // 75, 100, 140
+    uniqueClasses: false,
+    arenaHazard: 'none'
+  },
+  turnTimeRemaining: 30,
+  players: [],
+  turnOrder: [],
+  currentTurnIndex: 0,
+  round: 1,
+  battleLog: [],
+  winner: null,
+  winnerTeam: null,
+  isHost: false,
+  firstBlood: false,
+  pendingAction: null
+};
+
+function getMe() { return state.players.find(p => p.id === myId); }
+function getCurrentTurnPlayer() {
+  if (!state.turnOrder.length) return null;
+  return state.players.find(p => p.id === state.turnOrder[state.currentTurnIndex]);
+}
+function isMyTurn() {
+  const p = getCurrentTurnPlayer();
+  return p && p.id === myId;
+}
+function getAliveEnemies() {
+  const me = getMe();
+  if (!me) return [];
+  return state.players.filter(p => {
+    if (!p.alive || p.id === myId) return false;
+    if (state.mode === 'team') return p.team !== me.team;
+    return true;
+  });
+}
+function getAliveAllies() {
+  const me = getMe();
+  if (!me) return [];
+  return state.players.filter(p => p.alive && p.id !== myId && p.team === me.team);
+}
+
+// ═══════════════════════════════════════════
+// SOUND ENGINE (Web Audio API)
+// ═══════════════════════════════════════════
+
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  localStorage.setItem('arena_clash_muted', isMuted);
+  const btn = document.getElementById('btn-mute');
+  if (btn) {
+    btn.textContent = isMuted ? '🔇' : '🔊';
+    btn.classList.toggle('muted', isMuted);
+  }
+}
+
+function playSound(type) {
+  if (isMuted) return;
+  try {
+    const ctx = getAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+
+    switch (type) {
+      case 'your_turn': {
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.3);
+        });
+        break;
+      }
+      case 'timer_warning': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(350, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+        break;
+      }
+      case 'clash': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.2);
+        const noise = createNoise(ctx, 0.15, 0.2);
+        noise.start(now); noise.stop(now + 0.15);
+        break;
+      }
+      case 'warrior_attack': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+        break;
+      }
+      case 'mage_attack': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.25);
+        break;
+      }
+      case 'archer_attack': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(800, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+        break;
+      }
+      case 'rogue_attack': {
+        const noise = createNoise(ctx, 0.1, 0.15);
+        noise.start(now); noise.stop(now + 0.1);
+        break;
+      }
+      case 'special_cast': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(900, now + 0.3);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.35);
+        break;
+      }
+      case 'special_hit': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(80, now);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+        break;
+      }
+      case 'clutch': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(60, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0.15, now + 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.5);
+        break;
+      }
+      case 'victory': {
+        [400, 500, 600].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + i * 0.15);
+          gain.gain.setValueAtTime(0.2, now + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.4);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.4);
+        });
+        break;
+      }
+      case 'defeat': {
+        [300, 250].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + i * 0.2);
+          gain.gain.setValueAtTime(0.2, now + i * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.2 + 0.4);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + i * 0.2); osc.stop(now + i * 0.2 + 0.4);
+        });
+        break;
+      }
+      case 'kill': {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.4);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.5);
+        break;
+      }
+    }
+  } catch (e) { /* silently ignore audio errors */ }
+}
+
+function createNoise(ctx, duration, volume) {
+  const bufferSize = ctx.sampleRate * duration;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass'; filter.frequency.value = 2000;
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  return source;
+}
+
+// ═══════════════════════════════════════════
+// NETWORKING (PeerJS)
+// ═══════════════════════════════════════════
+
+function generateCode() {
+  let code = '';
+  for (let i = 0; i < 4; i++) code += UNAMBIGUOUS[Math.floor(Math.random() * UNAMBIGUOUS.length)];
+  return code;
+}
+
+function setConnStatus(s) {
+  const el = document.getElementById('conn-status');
+  el.className = 'conn-status ' + s;
+}
+
+function createRoom() {
+  const code = generateCode();
+  state.roomCode = code;
+  state.isHost = true;
+  state.phase = 'lobby';
+
+  const peerId = 'arena-clash-' + code;
+  setConnStatus('connecting');
+
+  peer = new Peer(peerId, PEER_CONFIG);
+
+  peer.on('open', () => {
+    setConnStatus('connected');
+    state.players = [{
+      id: myId, name: myName, className: null, hp: 0, maxHp: 0,
+      team: null, alive: true, cooldown: 0, defending: false,
+      streak: 0, sessionWins: 0, stats: freshStats()
+    }];
+    renderLobby();
+    showScreen('lobby');
+  });
+
+  peer.on('connection', (conn) => {
+    conn.on('open', () => {
+      conn.on('data', (data) => handleHostMessage(conn, data));
+    });
+    conn.on('close', () => handleDisconnect(conn));
+    conn.on('error', () => handleDisconnect(conn));
+  });
+
+  peer.on('error', (err) => {
+    if (err.type === 'unavailable-id') {
+      setStatus('Room code conflict. Try again.', true);
+      state.roomCode = '';
+      showScreen('entry');
+    } else {
+      console.error('Peer error:', err);
+    }
+  });
+}
+
+function joinRoom(code) {
+  state.roomCode = code.toUpperCase();
+  state.isHost = false;
+  state.phase = 'lobby';
+
+  setConnStatus('connecting');
+  peer = new Peer(undefined, PEER_CONFIG);
+
+  peer.on('open', () => {
+    const targetId = 'arena-clash-' + state.roomCode;
+    hostConn = peer.connect(targetId, { reliable: true });
+
+    hostConn.on('open', () => {
+      setConnStatus('connected');
+      hostConn.send({ type: 'join', id: myId, name: myName });
+    });
+
+    hostConn.on('data', (data) => {
+      if (data.type === 'state') {
+        Object.assign(state, data.state);
+        onStateUpdate();
+      } else if (data.type === 'error') {
+        setStatus(data.message, true);
+      } else if (data.type === 'vs') {
+        showVSAnimation(data.left, data.right, () => {
+          showScreen('battle');
+        });
+      } else if (data.type === 'taunt') {
+        showFloatingEmoji(data.playerId, data.emoji);
+        playSound('special_hit');
+      }
+    });
+
+    hostConn.on('close', () => {
+      setConnStatus('disconnected');
+    });
+    hostConn.on('error', () => {
+      setConnStatus('disconnected');
+      setStatus('Connection lost.', true);
+    });
+  });
+
+  peer.on('error', (err) => {
+    setConnStatus('disconnected');
+    setStatus('Could not connect. Check code.', true);
+    showScreen('entry');
+  });
+}
+
+function handleHostMessage(conn, data) {
+  if (!state.isHost) return;
+
+  switch (data.type) {
+    case 'join': {
+      if (state.phase !== 'lobby') {
+        if (conn) conn.send({ type: 'error', message: 'Game already in progress.' });
+        return;
+      }
+      if (state.players.length >= 8) {
+        if (conn) conn.send({ type: 'error', message: 'Room is full.' });
+        return;
+      }
+      const existingIdx = state.players.findIndex(p => p.id === data.id);
+      if (existingIdx === -1) {
+        state.players.push({
+          id: data.id, name: data.name, className: null, hp: 0, maxHp: 0,
+          team: null, alive: true, cooldown: 0, defending: false,
+          streak: 0, sessionWins: 0, stats: freshStats()
+        });
+      }
+      connections[data.id] = conn;
+      broadcastState();
+      break;
+    }
+    case 'selectClass': {
+      const player = state.players.find(p => p.id === data.id);
+      if (player) {
+        // Unique classes enforcement check
+        if (state.settings.uniqueClasses && data.className) {
+          const taken = state.players.some(p => p.id !== data.id && p.className === data.className);
+          if (taken) {
+            if (conn) conn.send({ type: 'error', message: 'Class already chosen by another combatant.' });
+            return;
+          }
+        }
+        player.className = data.className;
+        broadcastState();
+      }
+      break;
+    }
+    case 'updateSettings': {
+      if (state.phase !== 'lobby') return;
+      state.settings = { ...state.settings, ...data.settings };
+      // If unique classes turned on, reset duplicate choices
+      if (state.settings.uniqueClasses) {
+        const seen = new Set();
+        state.players.forEach(p => {
+          if (p.className) {
+            if (seen.has(p.className)) p.className = null;
+            else seen.add(p.className);
+          }
+        });
+      }
+      broadcastState();
+      break;
+    }
+    case 'action': {
+      if (state.phase !== 'battle') return;
+      const current = getCurrentTurnPlayer();
+      if (!current || current.id !== data.id) return;
+      processAction(data.id, data.action, data.targetId);
+      break;
+    }
+    case 'taunt': {
+      if (state.phase !== 'battle') return;
+      const player = state.players.find(p => p.id === data.id);
+      if (player && player.alive) {
+        addLogEntry(`💬 <span class="log-name">${player.name}</span> taunted: "${data.emoji}"`);
+        // Broadcast taunt to clients
+        for (const c of Object.values(connections)) {
+          try { c.send({ type: 'taunt', playerId: data.id, emoji: data.emoji }); } catch (e) {}
+        }
+        showFloatingEmoji(data.id, data.emoji);
+        playSound('special_hit');
+      }
+      break;
+    }
+  }
+}
+
+function handleDisconnect(conn) {
+  for (const [id, c] of Object.entries(connections)) {
+    if (c === conn) {
+      const player = state.players.find(p => p.id === id);
+      if (player && state.phase === 'battle') {
+        player.alive = false;
+        player.hp = 0;
+        addLogEntry(`${player.name} disconnected.`);
+        checkWinCondition();
+      }
+      delete connections[id];
+      if (state.phase === 'lobby') {
+        state.players = state.players.filter(p => p.id !== id);
+      }
+      broadcastState();
+      break;
+    }
+  }
+}
+
+function broadcastState() {
+  const stateToSend = {
+    phase: state.phase, roomCode: state.roomCode, mode: state.mode,
+    settings: state.settings, turnTimeRemaining: state.turnTimeRemaining,
+    players: state.players, turnOrder: state.turnOrder,
+    currentTurnIndex: state.currentTurnIndex, round: state.round,
+    battleLog: state.battleLog, winner: state.winner, winnerTeam: state.winnerTeam,
+    isHost: false, firstBlood: state.firstBlood
+  };
+  for (const conn of Object.values(connections)) {
+    try { conn.send({ type: 'state', state: stateToSend }); } catch (e) {}
+  }
+  onStateUpdate();
+}
+
+function sendToHost(data) {
+  if (state.isHost) {
+    handleHostMessage(null, { ...data, id: myId });
+  } else if (hostConn) {
+    hostConn.send({ ...data, id: myId });
+  }
+}
+
+// ═══════════════════════════════════════════
+// GAME LOGIC
+// ═══════════════════════════════════════════
+
+function freshStats() {
+  return {
+    defends_used: 0, defends_blocked: 0, kills: 0,
+    biggest_hit: 0, crits_landed: 0, ever_used_defend: false,
+    min_hp_reached: Infinity, damage_dealt: 0
+  };
+}
+
+function rollDmg(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function initBattle() {
+  state.phase = 'battle';
+  state.round = 1;
+  state.battleLog = [];
+  state.winner = null;
+  state.winnerTeam = null;
+  state.firstBlood = false;
+
+  // Calculate HP multiplier based on HP pace setting
+  const hpMult = (state.settings?.hpPace || 100) / 100;
+
+  // Init player HP, energy, and stats
+  state.players.forEach(p => {
+    const cls = CLASSES[p.className];
+    const baseHp = Math.round(cls.hp * hpMult);
+    p.hp = baseHp;
+    p.maxHp = baseHp;
+    p.energy = 0;
+    p.alive = true;
+    p.cooldown = 0;
+    p.defending = false;
+    p.streak = 0;
+    p.stats = freshStats();
+    p.stats.min_hp_reached = baseHp;
+  });
+
+  // Team assignment for team mode
+  if (state.mode === 'team') {
+    const shuffled = [...state.players].sort(() => Math.random() - 0.5);
+    shuffled.forEach((p, i) => {
+      const realP = state.players.find(pp => pp.id === p.id);
+      realP.team = i < shuffled.length / 2 ? 'ember' : 'frost';
+    });
+  }
+
+  // Randomize turn order
+  const ids = state.players.map(p => p.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  state.turnOrder = ids;
+  state.currentTurnIndex = 0;
+  state.turnTimeRemaining = state.settings?.turnTimeLimit || 30;
+
+  // Add battle cries
+  state.players.forEach(p => {
+    const cls = CLASSES[p.className];
+    addLogEntry(`${cls.emoji} ${p.name}: "${cls.cry}"`, 'log-battlecry');
+  });
+
+  if (state.settings?.arenaHazard && state.settings.arenaHazard !== 'none') {
+    const hazard = ARENA_HAZARDS[state.settings.arenaHazard];
+    if (hazard) addLogEntry(`${hazard.emoji} Arena Hazard: <span class="log-special">${hazard.name}</span> — ${hazard.desc}`);
+  }
+
+  // Seed HP tracking for visual effects
+  state.players.forEach(p => { prevPlayerHP[p.id] = p.hp; });
+  prevLogLength = state.battleLog.length;
+
+  // Start turn timer interval loop if host
+  startTurnTimerLoop();
+
+  // Show VS animation for all
+  const names = state.players.map(p => p.name);
+  const left = names.slice(0, Math.ceil(names.length / 2)).join(' & ');
+  const right = names.slice(Math.ceil(names.length / 2)).join(' & ');
+
+  // Send VS to clients
+  for (const conn of Object.values(connections)) {
+    try { conn.send({ type: 'vs', left, right }); } catch (e) {}
+  }
+
+  // Show VS locally
+  showVSAnimation(left, right, () => {
+    broadcastState();
+    playSound('clash');
+  });
+}
+
+function startTurnTimerLoop() {
+  if (turnTimerInterval) clearInterval(turnTimerInterval);
+  turnTimerInterval = null;
+  if (!state.isHost) return;
+
+  turnTimerInterval = setInterval(() => {
+    if (state.phase !== 'battle') {
+      clearInterval(turnTimerInterval);
+      turnTimerInterval = null;
+      return;
+    }
+    const limit = state.settings?.turnTimeLimit || 0;
+    if (limit <= 0) return; // Unlimited
+
+    state.turnTimeRemaining--;
+
+    if (state.turnTimeRemaining <= 5 && state.turnTimeRemaining > 0) {
+      playSound('timer_warning');
+    }
+
+    if (state.turnTimeRemaining <= 0) {
+      const current = getCurrentTurnPlayer();
+      if (current && current.alive) {
+        addLogEntry(`⏳ <span class="log-name">${current.name}</span>'s time expired! Auto-defended.`);
+        processAction(current.id, 'defend');
+      }
+    } else {
+      broadcastState();
+    }
+  }, 1000);
+}
+
+function processAction(playerId, action, targetId) {
+  if (!state.isHost) return;
+
+  const attacker = state.players.find(p => p.id === playerId);
+  if (!attacker || !attacker.alive) return;
+
+  const cls = CLASSES[attacker.className];
+
+  // Tick cooldown at start of turn
+  if (attacker.cooldown > 0) attacker.cooldown--;
+
+  // Energy build modifier
+  const ultGainMult = state.settings?.arenaHazard === 'overcharged' ? 1.5 : 1.0;
+
+  switch (action) {
+    case 'attack': {
+      const target = state.players.find(p => p.id === targetId);
+      if (!target || !target.alive) return;
+
+      let dmg = rollDmg(cls.atkMin, cls.atkMax) + cls.atkBonus;
+      if (attacker.streak >= 2) dmg = Math.floor(dmg * 1.1);
+
+      let defended = false;
+      if (target.defending) {
+        dmg = Math.floor(dmg * 0.5);
+        target.defending = false;
+        defended = true;
+        target.stats.defends_blocked++;
+      }
+
+      attacker.streak++;
+      attacker.energy = Math.min(100, (attacker.energy || 0) + Math.round(25 * ultGainMult));
+      applyDamage(target, dmg, attacker);
+
+      let logMsg = `<span class="log-name">${attacker.name}</span>'s ${cls.name} attacks <span class="log-name">${target.name}</span> — <span class="log-dmg">${dmg} dmg</span>`;
+      if (defended) logMsg += ' (blocked!)';
+      addLogEntry(logMsg);
+
+      playSound(attacker.className + '_attack');
+      checkFirstBlood(attacker);
+      break;
+    }
+
+    case 'defend': {
+      attacker.defending = true;
+      attacker.streak = 0;
+      attacker.energy = Math.min(100, (attacker.energy || 0) + Math.round(35 * ultGainMult));
+      attacker.stats.defends_used++;
+      attacker.stats.ever_used_defend = true;
+      addLogEntry(`<span class="log-name">${attacker.name}</span>'s ${cls.name} raises their guard. 🛡️`);
+      break;
+    }
+
+    case 'special': {
+      if (attacker.cooldown > 0) return;
+
+      const spec = cls.special;
+      attacker.cooldown = spec.cd;
+      attacker.energy = Math.min(100, (attacker.energy || 0) + Math.round(20 * ultGainMult));
+      playSound('special_cast');
+
+      if (spec.isMultishot) {
+        // Archer Multishot
+        const target = state.players.find(p => p.id === targetId);
+        if (!target || !target.alive) return;
+
+        const baseDmg = rollDmg(cls.atkMin, cls.atkMax) + cls.atkBonus;
+        const mainDmg = Math.floor(baseDmg * 0.6);
+
+        let defended1 = false;
+        let actualDmg1 = mainDmg;
+        if (target.defending) {
+          actualDmg1 = Math.floor(mainDmg * 0.5);
+          target.defending = false;
+          defended1 = true;
+          target.stats.defends_blocked++;
+        }
+        applyDamage(target, actualDmg1, attacker);
+
+        // Find secondary target
+        const otherAlive = state.players.filter(p => p.alive && p.id !== attacker.id && p.id !== target.id);
+        let secondaryTarget;
+        let actualDmg2;
+
+        if (state.mode === '1v1' || otherAlive.length === 0) {
+          // Hit same target again
+          secondaryTarget = target;
+          actualDmg2 = Math.floor(baseDmg * 0.6);
+          if (secondaryTarget.defending) {
+            actualDmg2 = Math.floor(actualDmg2 * 0.5);
+            secondaryTarget.defending = false;
+          }
+          if (secondaryTarget.alive) applyDamage(secondaryTarget, actualDmg2, attacker);
+        } else {
+          // Filter for enemies in team mode
+          let targets = otherAlive;
+          if (state.mode === 'team') {
+            targets = otherAlive.filter(p => p.team !== attacker.team);
+          }
+          if (targets.length === 0) targets = otherAlive;
+          secondaryTarget = targets[Math.floor(Math.random() * targets.length)];
+          actualDmg2 = Math.floor(baseDmg * 0.6);
+          if (secondaryTarget.defending) {
+            actualDmg2 = Math.floor(actualDmg2 * 0.5);
+            secondaryTarget.defending = false;
+            secondaryTarget.stats.defends_blocked++;
+          }
+          applyDamage(secondaryTarget, actualDmg2, attacker);
+        }
+
+        attacker.streak++;
+        addLogEntry(`<span class="log-name">${attacker.name}</span> uses <span class="log-special">${spec.name}</span>! Hit <span class="log-name">${target.name}</span> for <span class="log-dmg">${actualDmg1}</span> and <span class="log-name">${secondaryTarget.name}</span> for <span class="log-dmg">${actualDmg2}</span>`);
+        addLogEntry(`<em>"${cls.specialLine}"</em>`, 'log-battlecry');
+        checkFirstBlood(attacker);
+        playSound('special_hit');
+
+      } else if (spec.ignoresDefend) {
+        // Rogue Backstab
+        const target = state.players.find(p => p.id === targetId);
+        if (!target || !target.alive) return;
+
+        let dmg = rollDmg(spec.dmgMin, spec.dmgMax) + spec.bonusDmg;
+        let isCrit = Math.random() < spec.critChance;
+        if (isCrit) {
+          dmg = Math.floor(dmg * spec.critMult);
+          attacker.stats.crits_landed++;
+        }
+
+        // Ignores defend
+        if (target.defending) target.defending = false;
+
+        if (attacker.streak >= 2) dmg = Math.floor(dmg * 1.1);
+        attacker.streak++;
+        applyDamage(target, dmg, attacker);
+
+        let logMsg = `<span class="log-name">${attacker.name}</span> uses <span class="log-special">${spec.name}</span> on <span class="log-name">${target.name}</span> — <span class="log-dmg">${dmg} dmg</span>`;
+        if (isCrit) logMsg += ' <span class="log-special">CRITICAL!</span>';
+        addLogEntry(logMsg);
+        if (isCrit) addLogEntry(`<em>"${cls.specialLine}"</em>`, 'log-battlecry');
+        else addLogEntry(`<em>"${cls.specialLine}"</em>`, 'log-battlecry');
+        checkFirstBlood(attacker);
+        playSound('special_hit');
+
+      } else {
+        // Warrior Cleave / Mage Fireball
+        const target = state.players.find(p => p.id === targetId);
+        if (!target || !target.alive) return;
+
+        let dmg = rollDmg(spec.dmgMin, spec.dmgMax) + spec.bonusDmg;
+        if (attacker.streak >= 2) dmg = Math.floor(dmg * 1.1);
+
+        if (target.defending) {
+          dmg = Math.floor(dmg * (1 - spec.defendMod));
+          target.defending = false;
+          target.stats.defends_blocked++;
+        }
+
+        attacker.streak++;
+        applyDamage(target, dmg, attacker);
+
+        addLogEntry(`<span class="log-name">${attacker.name}</span> uses <span class="log-special">${spec.name}</span> on <span class="log-name">${target.name}</span> — <span class="log-dmg">${dmg} dmg</span>`);
+        addLogEntry(`<em>"${cls.specialLine}"</em>`, 'log-battlecry');
+        checkFirstBlood(attacker);
+        playSound('special_hit');
+      }
+      break;
+    }
+
+    case 'ultimate': {
+      if ((attacker.energy || 0) < 100) return;
+      attacker.energy = 0;
+      const ult = cls.ultimate;
+      playSound('special_cast');
+
+      if (ult.isAoe) {
+        // Mage Supernova AOE
+        const enemies = state.players.filter(p => p.alive && p.id !== attacker.id && (state.mode !== 'team' || p.team !== attacker.team));
+        enemies.forEach(t => {
+          let dmg = rollDmg(ult.dmgMin, ult.dmgMax);
+          applyDamage(t, dmg, attacker);
+        });
+        addLogEntry(`⚡ <span class="log-special">ULTIMATE: ${ult.name}</span> — <span class="log-name">${attacker.name}</span> blast all enemies!`);
+        addLogEntry(`🔥 <em>"${ult.line}"</em>`, 'log-special');
+      } else {
+        const target = state.players.find(p => p.id === targetId);
+        if (!target || !target.alive) return;
+        let dmg = rollDmg(ult.dmgMin, ult.dmgMax);
+        if (ult.ignoresDefend && target.defending) target.defending = false;
+        applyDamage(target, dmg, attacker);
+        addLogEntry(`⚡ <span class="log-special">ULTIMATE: ${ult.name}</span> — <span class="log-name">${attacker.name}</span> strikes <span class="log-name">${target.name}</span> for <span class="log-dmg">${dmg} ULTIMATE DMG</span>!`);
+        addLogEntry(`🔥 <em>"${ult.line}"</em>`, 'log-special');
+      }
+      playSound('special_hit');
+      triggerShake('heavy');
+      checkFirstBlood(attacker);
+      break;
+    }
+  }
+
+  if (!checkWinCondition()) {
+    advanceTurn();
+  }
+  broadcastState();
+}
+
+function applyDamage(target, dmg, attacker) {
+  // Blood Altar modifier: +25% damage dealt
+  if (state.settings?.arenaHazard === 'blood') {
+    dmg = Math.floor(dmg * 1.25);
+  }
+
+  target.hp = Math.max(0, target.hp - dmg);
+  const gainMult = state.settings?.arenaHazard === 'overcharged' ? 1.5 : 1.0;
+  target.energy = Math.min(100, (target.energy || 0) + Math.round(15 * gainMult));
+
+  if (target.hp < target.stats.min_hp_reached) {
+    target.stats.min_hp_reached = target.hp;
+  }
+  if (attacker) {
+    attacker.stats.damage_dealt += dmg;
+    if (dmg > attacker.stats.biggest_hit) attacker.stats.biggest_hit = dmg;
+  }
+
+  // Check kill
+  if (target.hp <= 0) {
+    target.alive = false;
+    if (attacker) attacker.stats.kills++;
+    const tCls = CLASSES[target.className];
+    addLogEntry(`💀 <span class="log-name">${target.name}</span> has fallen! <em>"${tCls.defeatLine}"</em>`, 'log-kill');
+  }
+}
+
+function checkFirstBlood(attacker) {
+  if (!state.firstBlood) {
+    state.firstBlood = true;
+    addLogEntry(`⚡ <span class="log-special">First Blood</span> — <span class="log-name">${attacker.name}</span>!`, 'log-firstblood');
+  }
+}
+
+function advanceTurn() {
+  const alivePlayers = state.turnOrder.filter(id => {
+    const p = state.players.find(pp => pp.id === id);
+    return p && p.alive;
+  });
+
+  if (alivePlayers.length <= 1) return;
+
+  let nextIdx = state.currentTurnIndex;
+  let wrapped = false;
+  do {
+    nextIdx = (nextIdx + 1) % state.turnOrder.length;
+    if (nextIdx === 0) wrapped = true;
+    const p = state.players.find(pp => pp.id === state.turnOrder[nextIdx]);
+    if (p && p.alive) break;
+  } while (true);
+
+  if (wrapped || nextIdx <= state.currentTurnIndex) {
+    // Check if we've actually completed a full cycle
+    const firstAliveIdx = state.turnOrder.findIndex(id => {
+      const p = state.players.find(pp => pp.id === id);
+      return p && p.alive;
+    });
+    if (nextIdx === firstAliveIdx && state.currentTurnIndex !== firstAliveIdx) {
+      state.round++;
+      // Infernal Crater hazard round burn
+      if (state.settings?.arenaHazard === 'infernal') {
+        state.players.filter(p => p.alive).forEach(p => {
+          p.hp = Math.max(0, p.hp - 6);
+          addLogEntry(`🌋 <span class="log-name">${p.name}</span> suffers 6 burn dmg from Infernal Crater!`, 'log-dmg');
+          if (p.hp <= 0) p.alive = false;
+        });
+      }
+    }
+  }
+  state.currentTurnIndex = nextIdx;
+  state.turnTimeRemaining = state.settings?.turnTimeLimit || 30;
+
+  // Reset skip timer
+  resetSkipTimer();
+}
+
+function resetSkipTimer() {
+  if (skipTimer) clearTimeout(skipTimer);
+  skipTimer = null;
+}
+
+function checkWinCondition() {
+  const alive = state.players.filter(p => p.alive);
+
+  if (state.mode === 'team') {
+    const emberAlive = alive.filter(p => p.team === 'ember');
+    const frostAlive = alive.filter(p => p.team === 'frost');
+    if (emberAlive.length === 0 && frostAlive.length > 0) {
+      endGame(null, 'frost');
+      return true;
+    } else if (frostAlive.length === 0 && emberAlive.length > 0) {
+      endGame(null, 'ember');
+      return true;
+    }
+  } else {
+    if (alive.length === 1) {
+      endGame(alive[0].id, null);
+      return true;
+    } else if (alive.length === 0) {
+      endGame(null, null); // draw
+      return true;
+    }
+  }
+  return false;
+}
+
+function endGame(winnerId, winnerTeam) {
+  state.phase = 'end';
+  state.winner = winnerId;
+  state.winnerTeam = winnerTeam;
+
+  if (turnTimerInterval) clearInterval(turnTimerInterval);
+  turnTimerInterval = null;
+
+  // Increment session wins
+  if (winnerTeam) {
+    state.players.forEach(p => {
+      if (p.team === winnerTeam) {
+        p.sessionWins = (p.sessionWins || 0) + 1;
+      }
+    });
+  } else if (winnerId) {
+    const winnerP = state.players.find(p => p.id === winnerId);
+    if (winnerP) winnerP.sessionWins = (winnerP.sessionWins || 0) + 1;
+  }
+
+  // Comeback line
+  if (winnerId) {
+    const winner = state.players.find(p => p.id === winnerId);
+    if (winner && winner.stats.min_hp_reached < winner.maxHp * 0.2) {
+      addLogEntry(`🔥 <span class="log-name">${winner.name}</span> claws back from the edge.`, 'log-comeback');
+    }
+  }
+
+  broadcastState();
+}
+
+function addLogEntry(html, className) {
+  state.battleLog.push({ html, className: className || '' });
+  if (state.battleLog.length > 50) state.battleLog.shift();
+}
+
+// ═══════════════════════════════════════════
+// RENDERING
+// ═══════════════════════════════════════════
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  if (el) el.classList.add('active');
+
+  if (name === 'lobby') renderLobby();
+  if (name === 'battle') renderBattle();
+  if (name === 'winner' || name === 'end') renderWinner();
+}
+
+function setStatus(msg, isError) {
+  const el = document.getElementById('entry-status');
+  el.textContent = msg;
+  el.className = 'entry-status' + (isError ? ' error' : '');
+}
+
+function onStateUpdate() {
+  // Detect turn change for audio chime & vibration
+  const myTurn = isMyTurn();
+  if (myTurn && !wasMyTurn && state.phase === 'battle') {
+    playSound('your_turn');
+    if (navigator.vibrate) {
+      try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+    }
+  }
+  wasMyTurn = myTurn;
+
+  // Detect HP changes for visual effects
+  if (state.phase === 'battle') {
+    state.players.forEach(p => {
+      const prevHP = prevPlayerHP[p.id];
+      if (prevHP !== undefined && p.hp < prevHP) {
+        // This player took damage — schedule effects after render
+        setTimeout(() => {
+          triggerHitFlash(p.id);
+          triggerHPFlash(p.id);
+          if (!p.alive) {
+            triggerShake('heavy');
+            playSound('kill');
+          } else if (p.hp <= p.maxHp * 0.25 && prevHP > p.maxHp * 0.25) {
+            playSound('clutch');
+          }
+        }, 50);
+      }
+      prevPlayerHP[p.id] = p.hp;
+    });
+
+    // Play attack sounds for new log entries
+    if (state.battleLog.length > prevLogLength) {
+      const newEntries = state.battleLog.slice(prevLogLength);
+      newEntries.forEach(entry => {
+        if (entry.html.includes('CRITICAL')) {
+          // Find the target of the crit for callout
+          const critMatch = entry.html.match(/on <span class="log-name">([^<]+)</);
+          if (critMatch) {
+            const target = state.players.find(p => p.name === critMatch[1]);
+            if (target) setTimeout(() => showCritCallout(target.id), 100);
+          }
+          triggerShake('normal');
+        } else if (entry.className === 'log-firstblood') {
+          triggerShake('normal');
+        }
+      });
+    }
+    prevLogLength = state.battleLog.length;
+  }
+
+  if (state.phase === 'lobby') {
+    showScreen('lobby');
+    renderLobby();
+  } else if (state.phase === 'battle') {
+    showScreen('battle');
+    renderBattle();
+  } else if (state.phase === 'end') {
+    showScreen('winner');
+    renderWinner();
+  }
+}
+
+function renderLobby() {
+  // Room code
+  document.getElementById('room-code-text').textContent = state.roomCode;
+
+  // Mode selector visibility
+  const modeSelector = document.getElementById('mode-selector');
+  const settingsCard = document.getElementById('room-settings-card');
+  if (!state.isHost) {
+    modeSelector.classList.add('locked');
+    settingsCard.classList.add('locked');
+  } else {
+    const otherHasClass = state.players.some(p => p.id !== myId && p.className);
+    if (otherHasClass) modeSelector.classList.add('locked');
+    else modeSelector.classList.remove('locked');
+    settingsCard.classList.remove('locked');
+  }
+
+  // Update active mode button
+  modeSelector.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  });
+
+  // Update Settings UI
+  if (state.settings) {
+    // Turn limit
+    document.querySelectorAll('#opt-timer .opt-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.val) === (state.settings.turnTimeLimit || 0));
+    });
+    // HP Pace
+    document.querySelectorAll('#opt-hp .opt-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.val) === (state.settings.hpPace || 100));
+    });
+    // Unique classes
+    document.querySelectorAll('#opt-unique .opt-btn').forEach(btn => {
+      btn.classList.toggle('active', (btn.dataset.val === 'true') === !!state.settings.uniqueClasses);
+    });
+    // Arena Hazard
+    document.querySelectorAll('#opt-arena .opt-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === (state.settings.arenaHazard || 'none'));
+    });
+  }
+
+  // Render Session Scoreboard Banner if any player has wins
+  const scoreBanner = document.getElementById('session-score-banner');
+  const playersWithWins = state.players.filter(p => (p.sessionWins || 0) > 0);
+  if (playersWithWins.length > 0) {
+    scoreBanner.classList.remove('hidden');
+    scoreBanner.innerHTML = '🏆 Session Wins: ' + state.players.map(p => `${p.name} (${p.sessionWins || 0})`).join(' · ');
+  } else {
+    scoreBanner.classList.add('hidden');
+  }
+
+  // Player list
+  const listEl = document.getElementById('player-list');
+  listEl.innerHTML = state.players.map(p => {
+    const isHost = state.players.indexOf(p) === 0;
+    const isYou = p.id === myId;
+    const classInfo = p.className ? CLASSES[p.className] : null;
+    let teamBadge = '';
+    if (state.mode === 'team' && p.team) {
+      teamBadge = `<span class="team-badge team-${p.team}">${p.team === 'ember' ? 'EMBER' : 'FROST'}</span>`;
+    }
+    const scoreStr = (p.sessionWins || 0) > 0 ? ` <span style="color:var(--gold);font-size:0.75rem;">(🏆 ${p.sessionWins})</span>` : '';
+    return `
+      <div class="player-item ${isHost ? 'is-host' : ''} ${isYou ? 'is-you' : ''}">
+        <div>
+          <div class="p-name">${p.name}${isYou ? ' (You)' : ''}${scoreStr}</div>
+          <div class="p-class ${classInfo ? 'chosen' : ''}">${classInfo ? classInfo.emoji + ' ' + classInfo.name : 'choosing...'}</div>
+        </div>
+        ${teamBadge}
+      </div>
+    `;
+  }).join('');
+
+  // Class picker
+  const pickerEl = document.getElementById('class-picker');
+  const me = getMe();
+  const takenClasses = state.settings?.uniqueClasses
+    ? state.players.filter(p => p.id !== myId && p.className).map(p => p.className)
+    : [];
+
+  pickerEl.innerHTML = Object.entries(CLASSES).map(([key, cls]) => {
+    const selected = me && me.className === key;
+    const isClaimed = takenClasses.includes(key);
+    const hpMult = (state.settings?.hpPace || 100) / 100;
+    const baseHp = Math.round(cls.hp * hpMult);
+
+    return `
+      <div class="class-card ${selected ? 'selected' : ''} ${isClaimed ? 'claimed' : ''}" data-class="${key}"
+           style="--class-color: ${cls.color}; --class-rgb: ${cls.rgb}">
+        <div class="cc-emoji">${cls.emoji}</div>
+        <div class="cc-name">${cls.name}</div>
+        <div class="cc-order">${cls.order}</div>
+        <div class="cc-stats">
+          HP: <span>${baseHp}</span> · ATK: <span>${cls.atkMin}–${cls.atkMax}${cls.atkBonus ? '+' + cls.atkBonus : ''}</span><br>
+          Special: <span>${cls.special.name}</span> (CD ${cls.special.cd})<br>
+          Ult: <span style="color:var(--gold)">${cls.ultimate.name}</span>
+        </div>
+        <div class="cc-cry">"${cls.cry}"</div>
+      </div>
+    `;
+  }).join('');
+
+  // Class card click handlers
+  pickerEl.querySelectorAll('.class-card:not(.claimed)').forEach(card => {
+    card.addEventListener('click', () => {
+      const cls = card.dataset.class;
+      sendToHost({ type: 'selectClass', className: cls });
+    });
+  });
+
+  // Start button
+  const startBtn = document.getElementById('btn-start');
+  if (state.isHost) {
+    startBtn.classList.remove('hidden');
+    startBtn.disabled = !canStartBattle();
+  } else {
+    startBtn.classList.add('hidden');
+  }
+}
+
+function canStartBattle() {
+  const allHaveClass = state.players.every(p => p.className);
+  const count = state.players.length;
+  switch (state.mode) {
+    case '1v1': return allHaveClass && count === 2;
+    case 'ffa': return allHaveClass && count >= 2 && count <= 8;
+    case 'team': return allHaveClass && count >= 4 && count <= 8 && count % 2 === 0;
+    default: return false;
+  }
+}
+
+function renderBattle() {
+  // Round counter & Arena Hazard badge
+  document.getElementById('round-counter').textContent = `ROUND ${state.round}`;
+  document.getElementById('mode-badge').textContent = MODE_LABELS[state.mode] || '';
+
+  const hazardBadge = document.getElementById('arena-mod-badge');
+  if (state.settings?.arenaHazard && state.settings.arenaHazard !== 'none') {
+    const haz = ARENA_HAZARDS[state.settings.arenaHazard];
+    hazardBadge.textContent = `${haz.emoji} ${haz.name.toUpperCase()}`;
+    hazardBadge.classList.remove('hidden');
+  } else {
+    hazardBadge.classList.add('hidden');
+  }
+
+  // Player grid
+  const gridEl = document.getElementById('player-grid');
+  gridEl.innerHTML = state.players.map(p => {
+    const cls = CLASSES[p.className];
+    if (!cls) return '';
+    const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
+    const ultPct = p.energy || 0;
+    const isTurn = getCurrentTurnPlayer() && getCurrentTurnPlayer().id === p.id;
+    const isClutch = p.alive && p.hp > 0 && p.hp <= p.maxHp * 0.25;
+    const isDead = !p.alive;
+
+    let hpClass = 'hp-high';
+    if (hpPct <= 25) hpClass = 'hp-critical';
+    else if (hpPct <= 50) hpClass = 'hp-low';
+    else if (hpPct <= 75) hpClass = 'hp-mid';
+
+    let streakClass = '';
+    if (p.streak >= 3) streakClass = 's3';
+    else if (p.streak >= 2) streakClass = 's2';
+    else if (p.streak >= 1) streakClass = 's1';
+
+    const segments = 10;
+    const segmentHTML = Array(segments).fill('<span></span>').join('');
+
+    let teamIndicator = '';
+    if (state.mode === 'team' && p.team) {
+      const teamColor = p.team === 'ember' ? 'var(--ember)' : 'var(--frost)';
+      teamIndicator = `<span style="color:${teamColor};font-size:0.7rem;">●</span>`;
+    }
+
+    return `
+      <div class="player-card ${isTurn ? 'is-turn' : ''} ${isDead ? 'is-dead' : ''} ${isClutch ? 'is-clutch' : ''}"
+           id="pcard-${p.id}"
+           style="--turn-color: ${cls.color}; --turn-rgb: ${cls.rgb}">
+        <div class="pc-header">
+          <span class="pc-emoji">${cls.emoji}</span>
+          <span class="pc-name ${isClutch ? 'clutch-name' : ''}">${p.name}</span>
+          ${teamIndicator}
+          <div class="pc-icons">
+            <span class="pc-shield ${p.defending ? 'active' : ''}">🛡️</span>
+            <span class="pc-momentum ${streakClass}">🔥</span>
+          </div>
+        </div>
+        <div class="hp-bar-container">
+          <div class="hp-bar-fill ${hpClass}" style="width: ${hpPct}%"></div>
+          <div class="hp-bar-segments">${segmentHTML}</div>
+          <div class="hp-bar-flash" id="hpflash-${p.id}"></div>
+        </div>
+        <div class="hp-text">${p.hp} / ${p.maxHp} HP</div>
+        <!-- Ultimate Energy Bar -->
+        <div class="ult-bar-container" title="Ultimate Energy: ${ultPct}%">
+          <div class="ult-bar-fill ${ultPct >= 100 ? 'ready' : ''}" style="width: ${ultPct}%"></div>
+        </div>
+        <div class="pc-cooldown ${p.cooldown === 0 ? 'ready' : ''}">${p.cooldown > 0 ? cls.special.name + ' CD: ' + p.cooldown : cls.special.name + ' ✦'}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Battle log
+  renderLog();
+
+  // Action panel
+  renderActions();
+}
+
+function renderLog() {
+  const logEl = document.getElementById('battle-log');
+  const entries = state.battleLog.slice(-8);
+  logEl.innerHTML = entries.map(e =>
+    `<div class="log-entry ${e.className}">${e.html}</div>`
+  ).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function renderActions() {
+  const panel = document.getElementById('action-panel');
+  const me = getMe();
+
+  if (!me || !me.alive) {
+    panel.innerHTML = '<div class="waiting-msg">You have fallen. Watch the battle unfold...</div>';
+    return;
+  }
+
+  const limit = state.settings?.turnTimeLimit || 0;
+  const remTime = state.turnTimeRemaining || 0;
+  let timerHTML = '';
+  if (limit > 0) {
+    const timerPct = Math.max(0, (remTime / limit) * 100);
+    const isWarn = remTime <= 5;
+    timerHTML = `
+      <div class="turn-timer-container">
+        <div class="turn-timer-fill ${isWarn ? 'warning' : ''}" style="width: ${timerPct}%"></div>
+      </div>
+    `;
+  }
+
+  if (!isMyTurn()) {
+    const current = getCurrentTurnPlayer();
+    const name = current ? current.name : '...';
+    panel.innerHTML = `
+      ${timerHTML}
+      <div class="waiting-msg">Waiting for <span class="waiting-name">${name}</span>'s turn... ${limit > 0 ? `(${remTime}s)` : ''}</div>
+    `;
+    return;
+  }
+
+  const cls = CLASSES[me.className];
+  const enemies = getAliveEnemies();
+  const cdReady = me.cooldown <= 0;
+  const ultReady = (me.energy || 0) >= 100;
+
+  panel.innerHTML = `
+    ${timerHTML}
+    <div class="action-buttons">
+      <button class="btn btn-attack" id="btn-action-attack">⚔ ATTACK</button>
+      <button class="btn btn-defend" id="btn-action-defend">🛡 DEFEND</button>
+      <button class="btn btn-special ${!cdReady ? 'disabled' : ''}" id="btn-action-special" ${!cdReady ? 'disabled' : ''}>
+        ✦ ${cls.special.name.toUpperCase()}
+        ${!cdReady ? `<span class="cd-badge">${me.cooldown}</span>` : ''}
+      </button>
+      ${ultReady ? `
+        <button class="btn btn-ultimate ult-ready" id="btn-action-ult">
+          ⚡ ${cls.ultimate.name.toUpperCase()}
+        </button>
+      ` : ''}
+    </div>
+    ${state.isHost ? '<button class="skip-turn-btn" id="btn-skip">Skip Stuck Turn</button>' : ''}
+  `;
+
+  // Attack button
+  document.getElementById('btn-action-attack').addEventListener('click', () => {
+    if (enemies.length === 1) {
+      sendToHost({ type: 'action', action: 'attack', targetId: enemies[0].id });
+    } else {
+      showTargetPicker('attack', enemies);
+    }
+  });
+
+  // Defend button
+  document.getElementById('btn-action-defend').addEventListener('click', () => {
+    sendToHost({ type: 'action', action: 'defend' });
+  });
+
+  // Special button
+  if (cdReady) {
+    document.getElementById('btn-action-special').addEventListener('click', () => {
+      if (enemies.length === 1) {
+        sendToHost({ type: 'action', action: 'special', targetId: enemies[0].id });
+      } else {
+        showTargetPicker('special', enemies);
+      }
+    });
+  }
+
+  // Ultimate button
+  if (ultReady) {
+    document.getElementById('btn-action-ult')?.addEventListener('click', () => {
+      if (cls.ultimate.isAoe || enemies.length === 1) {
+        sendToHost({ type: 'action', action: 'ultimate', targetId: enemies[0]?.id });
+      } else {
+        showTargetPicker('ultimate', enemies);
+      }
+    });
+  }
+
+  // Skip turn button
+  if (state.isHost) {
+    document.getElementById('btn-skip')?.addEventListener('click', () => {
+      const current = getCurrentTurnPlayer();
+      if (current) {
+        addLogEntry(`⚠️ Host skipped <span class="log-name">${current.name}</span>'s turn.`);
+        processAction(current.id, 'defend');
+      }
+    });
+  }
+}
+
+function showTargetPicker(actionType, targets) {
+  const overlay = document.getElementById('target-overlay');
+  const list = document.getElementById('target-list');
+  const title = document.getElementById('target-title');
+
+  let actionName = 'Action';
+  const cls = CLASSES[getMe()?.className];
+  if (actionType === 'attack') actionName = 'Attack';
+  else if (actionType === 'special') actionName = cls?.special.name;
+  else if (actionType === 'ultimate') actionName = cls?.ultimate.name;
+
+  title.textContent = 'Select Target for ' + actionName;
+
+  list.innerHTML = targets.map(t => {
+    const tCls = CLASSES[t.className];
+    const hpPct = Math.round((t.hp / t.maxHp) * 100);
+    return `
+      <div class="target-btn" data-target="${t.id}">
+        <span class="t-name">${tCls?.emoji || ''} ${t.name}</span>
+        <span class="t-hp">${t.hp}/${t.maxHp} HP (${hpPct}%)</span>
+      </div>
+    `;
+  }).join('');
+
+  overlay.classList.remove('hidden');
+
+  list.querySelectorAll('.target-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      sendToHost({ type: 'action', action: actionType, targetId: btn.dataset.target });
+    });
+  });
+
+  document.getElementById('btn-cancel-target').onclick = () => overlay.classList.add('hidden');
+}
+
+function renderWinner() {
+  const container = document.getElementById('winner-container');
+  const me = getMe();
+  let isWinner = false;
+
+  if (state.winnerTeam) {
+    isWinner = me && me.team === state.winnerTeam;
+  } else {
+    isWinner = state.winner === myId;
+  }
+
+  // Determine winner info
+  let winnerName, winnerClass, winnerEmoji, winnerOrder;
+  if (state.winnerTeam) {
+    winnerName = state.winnerTeam === 'ember' ? 'Team Ember' : 'Team Frost';
+    winnerEmoji = state.winnerTeam === 'ember' ? '🔥' : '❄️';
+    winnerClass = '';
+    winnerOrder = '';
+  } else if (state.winner) {
+    const w = state.players.find(p => p.id === state.winner);
+    winnerName = w ? w.name : 'Unknown';
+    const cls = w ? CLASSES[w.className] : null;
+    winnerEmoji = cls ? cls.emoji : '🏆';
+    winnerClass = cls ? cls.name : '';
+    winnerOrder = cls ? cls.order : '';
+  } else {
+    winnerName = 'Draw';
+    winnerEmoji = '⚔️';
+    winnerClass = '';
+    winnerOrder = '';
+  }
+
+  // Calculate titles
+  const titles = [];
+  if (state.winner) {
+    const w = state.players.find(p => p.id === state.winner);
+    if (w) {
+      if (!w.stats.ever_used_defend) titles.push('The Executioner');
+      if (w.stats.defends_blocked >= 3) titles.push('Iron Wall');
+      if (w.stats.min_hp_reached < w.maxHp * 0.2) titles.push('Comeback King');
+      if (w.stats.min_hp_reached >= w.maxHp * 0.8) titles.push('Flawless');
+      if (w.className === 'rogue' && w.stats.crits_landed >= 2) titles.push('Backstabber');
+    }
+  }
+
+  // Calculate MVP (most damage dealt)
+  const mvp = [...state.players].sort((a, b) => b.stats.damage_dealt - a.stats.damage_dealt)[0];
+
+  // Calculate biggest hit
+  const biggestHitter = [...state.players].sort((a, b) => b.stats.biggest_hit - a.stats.biggest_hit)[0];
+
+  playSound(isWinner ? 'victory' : 'defeat');
+  if (isWinner) launchConfetti();
+
+  container.innerHTML = `
+    <div class="victory-banner ${isWinner ? 'win' : 'lose'}">
+      ${isWinner ? 'VICTORY' : 'DEFEAT'}
+    </div>
+    <div class="winner-portrait">${winnerEmoji}</div>
+    <div class="winner-name">${winnerName}</div>
+    <div class="winner-class">${winnerClass}${winnerOrder ? ' · ' + winnerOrder : ''}</div>
+
+    ${titles.length ? `
+      <div class="titles-section">
+        ${titles.map(t => `<span class="title-badge">${t}</span>`).join(' ')}
+      </div>
+    ` : ''}
+
+    <div class="match-summary">
+      <h3>Match Summary</h3>
+      <div class="summary-row">
+        <span class="label">Rounds</span>
+        <span class="value">${state.round}</span>
+      </div>
+      ${state.players.map(p => `
+        <div class="summary-row">
+          <span class="label">${CLASSES[p.className]?.emoji || ''} ${p.name}</span>
+          <span class="value">${p.stats.kills} kills · ${p.stats.damage_dealt} dmg</span>
+        </div>
+      `).join('')}
+      <div class="summary-row">
+        <span class="label">Biggest Hit</span>
+        <span class="value">${biggestHitter ? biggestHitter.name + ' — ' + biggestHitter.stats.biggest_hit + ' dmg' : 'N/A'}</span>
+      </div>
+      <div class="summary-row">
+        <span class="label">⭐ MVP</span>
+        <span class="value">${mvp ? mvp.name + ' (' + mvp.stats.damage_dealt + ' total dmg)' : 'N/A'}</span>
+      </div>
+    </div>
+
+    <div class="winner-buttons">
+      ${state.isHost ? `
+        <button class="btn btn-gold btn-large" id="btn-rematch">⚔ REMATCH</button>
+        <button class="btn btn-secondary btn-large" id="btn-new-room">NEW ROOM</button>
+      ` : `
+        <div class="waiting-msg">Waiting for host to start rematch...</div>
+      `}
+    </div>
+  `;
+
+  if (state.isHost) {
+    document.getElementById('btn-rematch')?.addEventListener('click', () => {
+      // Reset for rematch
+      state.players.forEach(p => {
+        p.className = null;
+        p.hp = 0; p.maxHp = 0; p.alive = true;
+        p.cooldown = 0; p.defending = false; p.streak = 0;
+        p.stats = freshStats(); p.team = null;
+      });
+      state.phase = 'lobby';
+      state.battleLog = [];
+      state.winner = null;
+      state.winnerTeam = null;
+      state.firstBlood = false;
+      state.round = 1;
+      broadcastState();
+    });
+
+    document.getElementById('btn-new-room')?.addEventListener('click', () => {
+      // Clean up and go back to entry
+      if (peer) peer.destroy();
+      peer = null;
+      connections = {};
+      state.players = [];
+      state.phase = 'entry';
+      showScreen('entry');
+    });
+  }
+}
+
+function showVSAnimation(left, right, callback) {
+  const overlay = document.getElementById('vs-overlay');
+  document.getElementById('vs-left').textContent = left;
+  document.getElementById('vs-right').textContent = right;
+  overlay.classList.remove('hidden');
+
+  playSound('clash');
+
+  setTimeout(() => {
+    overlay.classList.add('hidden');
+    if (callback) callback();
+  }, 2200);
+}
+
+// Screen shake effects
+function triggerShake(type) {
+  const body = document.body;
+  body.classList.remove('shake', 'heavy-shake');
+  void body.offsetWidth; // Force reflow
+  body.classList.add(type === 'heavy' ? 'heavy-shake' : 'shake');
+  setTimeout(() => body.classList.remove('shake', 'heavy-shake'), type === 'heavy' ? 300 : 150);
+}
+
+// HP flash effect
+function triggerHPFlash(playerId) {
+  const flash = document.getElementById('hpflash-' + playerId);
+  if (flash) {
+    flash.classList.remove('flash');
+    void flash.offsetWidth;
+    flash.classList.add('flash');
+  }
+}
+
+// Hit flash effect on card
+function triggerHitFlash(playerId) {
+  const card = document.getElementById('pcard-' + playerId);
+  if (card) {
+    card.classList.remove('hit-flash');
+    void card.offsetWidth;
+    card.classList.add('hit-flash');
+  }
+}
+
+// Crit callout
+function showCritCallout(playerId) {
+  const card = document.getElementById('pcard-' + playerId);
+  if (card) {
+    const callout = document.createElement('div');
+    callout.className = 'crit-callout';
+    callout.textContent = 'CRITICAL';
+    card.appendChild(callout);
+    setTimeout(() => callout.remove(), 800);
+  }
+}
+
+// Toast notification
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1500);
+}
+
+// ═══════════════════════════════════════════
+// EVENT HANDLERS
+// ═══════════════════════════════════════════
+
+// Name Entry
+document.getElementById('btn-create').addEventListener('click', () => {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) { setStatus('Enter a name first!', true); return; }
+  myName = name;
+  setStatus('Creating room...');
+  createRoom();
+});
+
+document.getElementById('btn-join-toggle').addEventListener('click', () => {
+  const section = document.getElementById('join-section');
+  section.classList.toggle('hidden');
+  if (!section.classList.contains('hidden')) {
+    document.getElementById('code-input').focus();
+  }
+});
+
+document.getElementById('btn-join').addEventListener('click', () => {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) { setStatus('Enter a name first!', true); return; }
+  const code = document.getElementById('code-input').value.trim().toUpperCase();
+  if (code.length !== 4) { setStatus('Enter a 4-character room code.', true); return; }
+  myName = name;
+  setStatus('Joining room...');
+  joinRoom(code);
+});
+
+document.getElementById('code-input').addEventListener('keyup', (e) => {
+  if (e.key === 'Enter') document.getElementById('btn-join').click();
+});
+document.getElementById('name-input').addEventListener('keyup', (e) => {
+  if (e.key === 'Enter') {
+    const join = document.getElementById('join-section');
+    if (!join.classList.contains('hidden')) {
+      document.getElementById('code-input').focus();
+    }
+  }
+});
+
+// Auto-uppercase code input
+document.getElementById('code-input').addEventListener('input', (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+});
+
+// Room code copy
+document.getElementById('room-code-display').addEventListener('click', () => {
+  navigator.clipboard.writeText(state.roomCode).then(() => {
+    showToast('Room code copied!');
+  }).catch(() => {
+    showToast(state.roomCode);
+  });
+});
+
+// Mode selector
+document.getElementById('mode-selector').addEventListener('click', (e) => {
+  if (!state.isHost) return;
+  const btn = e.target.closest('.mode-btn');
+  if (!btn || document.getElementById('mode-selector').classList.contains('locked')) return;
+  state.mode = btn.dataset.mode;
+  broadcastState();
+});
+
+// Start Battle
+document.getElementById('btn-start').addEventListener('click', () => {
+  if (!state.isHost || !canStartBattle()) return;
+  initBattle();
+});
+
+// Touch unlock audio context
+document.addEventListener('touchstart', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { once: true });
+document.addEventListener('click', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { once: true });
+
+// ═══════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════
+
+// Floating emoji over player card
+function showFloatingEmoji(playerId, emoji) {
+  const card = document.getElementById('pcard-' + playerId);
+  if (card) {
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.textContent = emoji;
+    card.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+}
+
+// Confetti Cannon for Victory
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    r: Math.random() * 6 + 4,
+    d: Math.random() * 80,
+    color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+    tilt: Math.random() * 10 - 10,
+    tiltAngle: 0,
+    tiltAngleIncremental: Math.random() * 0.07 + 0.05
+  }));
+
+  let animationId;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+      ctx.stroke();
+
+      p.tiltAngle += p.tiltAngleIncremental;
+      p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+      p.tilt = Math.sin(p.tiltAngle) * 15;
+
+      if (p.y > canvas.height) p.y = -20;
+    });
+    animationId = requestAnimationFrame(draw);
+  }
+  draw();
+  setTimeout(() => {
+    cancelAnimationFrame(animationId);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, 4000);
+}
+
+// Mute button listener
+document.getElementById('btn-mute')?.addEventListener('click', toggleMute);
+const muteBtnInitial = document.getElementById('btn-mute');
+if (muteBtnInitial) {
+  muteBtnInitial.textContent = isMuted ? '🔇' : '🔊';
+  muteBtnInitial.classList.toggle('muted', isMuted);
+}
+
+// Room Settings options listeners (Host only)
+document.getElementById('opt-timer')?.addEventListener('click', (e) => {
+  if (!state.isHost) return;
+  const btn = e.target.closest('.opt-btn');
+  if (!btn) return;
+  const val = parseInt(btn.dataset.val);
+  sendToHost({ type: 'updateSettings', settings: { turnTimeLimit: val } });
+});
+
+document.getElementById('opt-hp')?.addEventListener('click', (e) => {
+  if (!state.isHost) return;
+  const btn = e.target.closest('.opt-btn');
+  if (!btn) return;
+  const val = parseInt(btn.dataset.val);
+  sendToHost({ type: 'updateSettings', settings: { hpPace: val } });
+});
+
+document.getElementById('opt-unique')?.addEventListener('click', (e) => {
+  if (!state.isHost) return;
+  const btn = e.target.closest('.opt-btn');
+  if (!btn) return;
+  const val = btn.dataset.val === 'true';
+  sendToHost({ type: 'updateSettings', settings: { uniqueClasses: val } });
+});
+
+document.getElementById('opt-arena')?.addEventListener('click', (e) => {
+  if (!state.isHost) return;
+  const btn = e.target.closest('.opt-btn');
+  if (!btn) return;
+  sendToHost({ type: 'updateSettings', settings: { arenaHazard: btn.dataset.val } });
+});
+
+// Taunt Emoji Bar listener
+document.getElementById('taunt-bar')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.taunt-btn');
+  if (!btn || state.phase !== 'battle') return;
+  const emoji = btn.dataset.emoji;
+  sendToHost({ type: 'taunt', emoji });
+});
+
+// Focus name input on load
+window.addEventListener('load', () => {
+  document.getElementById('name-input').focus();
+  setConnStatus('connected');
+});
+</script>
+</body>
+</html>

@@ -31,6 +31,13 @@
                     <span class="score-num" id="score-p2">0</span>
                     <span class="player-name" id="header-p2-name">PINK P2</span>
                 </div>
+                <button class="fullscreen-btn" id="fullscreen-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">⛶</button>
+            </div>
+
+            <!-- Rotate Hint Toast for Mobile Portrait -->
+            <div class="rotate-hint hidden" id="rotate-hint">
+                <span>📱 Rotate phone for best view!</span>
+                <button class="rotate-hint-close" onclick="dismissRotateHint()">✕</button>
             </div>
 
             <!-- Bottom Mobile Touch Controls & Taunt Bar -->
@@ -418,9 +425,44 @@
             }
         };
 
+        // Fullscreen and Orientation helpers
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const docEl = document.documentElement;
+                if (docEl.requestFullscreen) docEl.requestFullscreen();
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        function dismissRotateHint() {
+            const hint = document.getElementById('rotate-hint');
+            if (hint) hint.classList.add('hidden');
+            sessionStorage.setItem('neonTankRotateDismissed', 'true');
+        }
+
+        function checkOrientation() {
+            const isMobile = window.innerWidth <= 768 || ('ontouchstart' in window);
+            const isPortrait = window.innerHeight > window.innerWidth;
+            const hint = document.getElementById('rotate-hint');
+            const dismissed = sessionStorage.getItem('neonTankRotateDismissed');
+
+            if (isMobile && isPortrait && !dismissed && hint) {
+                hint.classList.remove('hidden');
+            } else if (hint) {
+                hint.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('orientationchange', checkOrientation);
+
         // Reload Auto-recovery & Session Persistence
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedPlayerName();
+            checkOrientation();
 
             const urlParams = new URLSearchParams(window.location.search);
             const roomParam = urlParams.get('room') || localStorage.getItem('neonTankActiveRoom');
